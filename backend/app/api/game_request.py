@@ -31,19 +31,29 @@ async def trace_request(
     if body.scenario == "missing_auth":
         if not authorization:
             trace_log.add_log("Endpoint Logic", "FAIL", "Authorization required but not provided")
-            return error_response(
-                message="인증 토큰이 필요합니다.",
-                code=401,
-                error_detail={"field": "authorization", "reason": "missing"}
-            )
+            return {
+                "status": "error",
+                "code": 401,
+                "message": "인증 토큰이 필요합니다.",
+                "data": {
+                    "trace": trace_log.get_logs(),
+                    "scenario": body.scenario
+                },
+                "error_detail": {"field": "authorization", "reason": "missing"}
+            }
     
     elif body.scenario == "invalid_data":
         trace_log.add_log("Data Validation", "FAIL", "User data validation failed")
-        return error_response(
-            message="유효하지 않은 데이터 형식입니다.",
-            code=422,
-            error_detail={"field": "user_data", "reason": "validation_error"}
-        )
+        return {
+            "status": "error",
+            "code": 422,
+            "message": "유효하지 않은 데이터 형식입니다.",
+            "data": {
+                "trace": trace_log.get_logs(),
+                "scenario": body.scenario
+            },
+            "error_detail": {"field": "user_data", "reason": "validation_error"}
+        }
     
     # 정상 처리
     trace_log.add_log("Endpoint Logic", "PASS", "Request processed successfully")

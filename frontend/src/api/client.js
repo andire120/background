@@ -11,7 +11,7 @@ const apiClient = axios.create({
 // 응답 인터셉터: 표준 응답 포맷 처리
 apiClient.interceptors.response.use(
   (response) => {
-    // 성공 응답의 경우 data 필드만 반환
+    // 성공 응답의 경우 전체 data 반환
     return response.data;
   },
   (error) => {
@@ -22,7 +22,8 @@ apiClient.interceptors.response.use(
       return Promise.reject({
         message: errorData.message || '요청 처리 중 오류가 발생했습니다.',
         code: errorData.code || error.response.status,
-        detail: errorData.error_detail || null
+        detail: errorData.error_detail || null,
+        data: errorData.data || null  // 에러 응답의 data도 포함
       });
     } else if (error.request) {
       // 요청은 전송되었으나 응답이 없는 경우

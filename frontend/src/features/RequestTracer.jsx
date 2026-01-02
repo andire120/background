@@ -37,14 +37,19 @@ function RequestTracer() {
         { headers }
       )
 
+      // 성공 응답
       setResult({
-        success: true,
-        data: response.data
+        success: response.status === 'success',
+        data: response.data,
+        message: response.message
       })
     } catch (err) {
+      // 에러 응답도 trace 데이터가 있을 수 있음
       setResult({
         success: false,
-        error: err
+        error: err,
+        // 에러 응답의 data에도 trace가 있을 수 있음
+        data: err.data || null
       })
     } finally {
       setLoading(false)
